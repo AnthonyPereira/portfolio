@@ -245,3 +245,13 @@ test("les adresses IPv6 d'un même /64 partagent la limite", async () => {
   assert.equal(await post({ site: "robot" }, { "cf-connecting-ip": "2001:db8:1:2:ff::9" }), 429);
   server.close();
 });
+
+test("le quota global expire après 24 heures", async () => {
+  let time = 0;
+  const { server, post } = await startApp({ env: fullEnv, fetchImpl: fakeSend, getNow: () => time });
+  for (let i = 0; i < 50; i++) await post(validBody, { "cf-connecting-ip": `10.0.0.${i}` });
+  assert.equal(await post(validBody, { "cf-connecting-ip": "10.1.0.1" }), 429);
+  time = 86_400_000;
+  assert.equal(await post(validBody, { "cf-connecting-ip": "10.1.0.2" }), 200);
+  server.close();
+});
