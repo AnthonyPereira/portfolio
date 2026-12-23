@@ -189,18 +189,59 @@ test("limite : 50 par 24 h au total, même depuis IPs différentes", async () =>
   } finally { server.close(); }
 });
 
-test("la limite tient face à des requêtes simultanées", async () => {
-  const http = await import("node:http");
-  const { createHandler: handler } = await import("./app.js");
-  const server = http.createServer(handler({ env: {} }));
-  await new Promise((r) => server.listen(0, r));
+async function startApp(options) {
+  const server = http.createServer(createHandler(options));
+  await new Promise((resolve) => server.listen(0, resolve));
   const url = `http://127.0.0.1:${server.address().port}/api/contact`;
-  const statuts = await Promise.all(
-    Array.from({ length: 12 }, () =>
-      fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: '{"site":"robot"}' }).then((r) => r.status),
-    ),
-  );
+  const post = async (body, headers = {}) => {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json", ...headers },
+      body: typeof body === "string" ? body : JSON.stringify(body),
+    });
+    return response.status;
+  };
+  return { server, post };
+}
+
+const fullEnv = { RESEND_API_KEY: "k", CONTACT_TO: "a@b.fr", CONTACT_FROM: "c@d.fr" };
+const validBody = { nom: "Ada", email: "ada@example.com", message: "Bonjour, voici un message." };
+const fakeSend = async () => new Response("{}");
+
+test("la limite tient face à des requêtes simultanées", async () => {
+  const { server, post } = await startApp({ env: {} });
+  const statuses = await Promise.all(Array.from({ length: 12 }, () => post({ site: "robot" })));
   server.close();
-  assert.equal(statuts.filter((s) => s === 200).length, 5);
-  assert.equal(statuts.filter((s) => s === 429).length, 7);
+  assert.equal(statuses.filter((status) => status === 200).length, 5);
+  assert.equal(statuses.filter((status) => status === 429).length, 7);
+});
+
+test("les robots ne consomment pas le quota global", async () => {
+  const { server, post } = await startApp({ env: fullEnv, fetchImpl: fakeSend });
+  for (let i = 0; i < 60; i++) await post({ site: "robot" }, { "cf-connecting-ip": `10.0.0.${i}` });
+  assert.equal(await post(validBody, { "cf-connecting-ip": "10.1.0.1" }), 200);
+  server.close();
+});
+
+test("un corps de 1 Mo reçoit 413", async () => {
+  const { server, post } = await startApp({ env: fullEnv });
+  assert.equal(await post("x".repeat(1_000_000)), 413);
+  server.close();
+});
+
+test("la fenêtre d'une heure expire", async () => {
+  let time = 0;
+  const { server, post } = await startApp({ env: {}, getNow: () => time });
+  for (let i = 0; i < 5; i++) await post({ site: "robot" });
+  assert.equal(await post({ site: "robot" }), 429);
+  time = 3_600_001;
+  assert.equal(await post({ site: "robot" }), 200);
+  server.close();
+});
+
+test("les adresses IPv6 d'un même /64 partagent la limite", async () => {
+  const { server, post } = await startApp({ env: {} });
+  for (let i = 1; i <= 5; i++) await post({ site: "robot" }, { "cf-connecting-ip": `2001:db8:1:2::${i}` });
+  assert.equal(await post({ site: "robot" }, { "cf-connecting-ip": "2001:db8:1:2:ff::9" }), 429);
+  server.close();
 });

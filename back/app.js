@@ -1,4 +1,4 @@
-export function createHandler({ env, fetchImpl = fetch, now = Date.now }) {
+export function createHandler({ env, fetchImpl = fetch, getNow = Date.now }) {
   const perIp = new Map();
   const globalHits = [];
 
@@ -17,21 +17,35 @@ export function createHandler({ env, fetchImpl = fetch, now = Date.now }) {
     res.end(json);
   }
 
-  function readBody(req, cb) {
+  function readBody(req, handleBody) {
     const chunks = [];
     let size = 0;
     let done = false;
-    req.on("data", (c) => {
-      size += c.length;
-      if (size > 10240) {
-        if (!done) { done = true; cb(null, true); }
+    function finish(raw, tooLarge) {
+      if (done) return;
+      done = true;
+      handleBody(raw, tooLarge);
+    }
+    req.on("data", (chunk) => {
+      size += chunk.length;
+      if (size <= 10240) chunks.push(chunk);
+      else if (size > 1_048_576) {
+        finish(null, true);
         req.destroy();
-        return;
       }
-      chunks.push(c);
     });
-    req.on("end", () => { if (!done) { done = true; cb(Buffer.concat(chunks).toString("utf8"), false); } });
-    req.on("error", () => { if (!done) { done = true; cb(null, true); } });
+    req.on("end", () => finish(Buffer.concat(chunks).toString("utf8"), size > 10240));
+    req.on("error", () => finish(null, true));
+  }
+
+  // En IPv6 un visiteur dispose d'un /64 entier : on compte par préfixe.
+  function clientKey(ip) {
+    if (!ip.includes(":") || ip.includes(".")) return ip;
+    const [head, tail = ""] = ip.split("::");
+    const start = head ? head.split(":") : [];
+    const end = tail ? tail.split(":") : [];
+    const zeros = ip.includes("::") ? Array(Math.max(0, 8 - start.length - end.length)).fill("0") : [];
+    return [...start, ...zeros, ...end].slice(0, 4).join(":").toLowerCase();
   }
 
   function validate({ nom, email, message }) {
@@ -46,14 +60,14 @@ export function createHandler({ env, fetchImpl = fetch, now = Date.now }) {
   }
 
   async function handlePost(req, res) {
-    const ts = now();
+    const ts = getNow();
     purge(ts);
     const cf = req.headers["cf-connecting-ip"];
     const xff = req.headers["x-forwarded-for"];
-    const ip = (cf && String(cf).trim()) || (xff && String(xff).split(",")[0].trim()) || req.socket.remoteAddress || "unknown";
+    const ip = clientKey((cf && String(cf).trim()) || (xff && String(xff).split(",")[0].trim()) || req.socket.remoteAddress || "unknown");
 
     const ct = (req.headers["content-type"] || "").trim().toLowerCase();
-    if (!ct.startsWith("application/json")) return send(res, 415, { ok: false, erreur: "content-type invalide" });
+    if (ct.split(";")[0].trim() !== "application/json") return send(res, 415, { ok: false, erreur: "content-type invalide" });
 
     readBody(req, async (raw, tooLarge) => {
       try {
@@ -71,14 +85,13 @@ export function createHandler({ env, fetchImpl = fetch, now = Date.now }) {
         // Contrôle et comptage sans attente entre les deux : des requêtes simultanées
         // ne peuvent pas passer toutes avant d'être comptées.
         const ipHits = perIp.get(ip) || [];
-        if (ipHits.length >= 5 || globalHits.length >= 50) {
+        if (ipHits.length >= 5) {
           return send(res, 429, { ok: false, erreur: "trop de requêtes" });
         }
         ipHits.push(ts);
         perIp.set(ip, ipHits);
-        globalHits.push(ts);
 
-        if (parsed.site && String(parsed.site).trim() !== "") return send(res, 200, { ok: true });
+        if (parsed.site !== undefined && parsed.site !== "") return send(res, 200, { ok: true });
 
         if (!validate(parsed)) return send(res, 400, { ok: false, erreur: "champs invalides" });
         const nom = parsed.nom.trim();
@@ -88,6 +101,10 @@ export function createHandler({ env, fetchImpl = fetch, now = Date.now }) {
         if (!env.RESEND_API_KEY || !env.CONTACT_TO || !env.CONTACT_FROM) {
           return send(res, 503, { ok: false, erreur: "service indisponible" });
         }
+
+        // Le quota global ne compte que les envois réels, sinon des robots le vident.
+        if (globalHits.length >= 50) return send(res, 429, { ok: false, erreur: "trop de requêtes" });
+        globalHits.push(ts);
 
         try {
           const resp = await fetchImpl("https://api.resend.com/emails", {
@@ -105,13 +122,14 @@ export function createHandler({ env, fetchImpl = fetch, now = Date.now }) {
             }),
             signal: AbortSignal.timeout(10_000),
           });
+          await resp.body?.cancel();
           if (!resp.ok) {
             console.error("envoi du message échoué, statut", resp.status);
             return send(res, 502, { ok: false, erreur: "échec de l'envoi" });
           }
           return send(res, 200, { ok: true });
-        } catch {
-          console.error("envoi du message échoué, exception");
+        } catch (err) {
+          console.error("envoi du message échoué,", err.name);
           return send(res, 502, { ok: false, erreur: "échec de l'envoi" });
         }
       } catch (err) {
@@ -121,13 +139,16 @@ export function createHandler({ env, fetchImpl = fetch, now = Date.now }) {
     });
   }
 
-  return function handler(req, res) {
+  const missing = ["RESEND_API_KEY", "CONTACT_TO", "CONTACT_FROM"].filter((name) => !env[name]);
+  if (missing.length) console.warn("variables manquantes :", missing.join(", "));
+
+  return function handleRequest(req, res) {
     try {
-      const url = new URL(req.url, "http://localhost");
-      if (req.method === "GET" && url.pathname === "/api/health") {
+      const path = req.url.split("?")[0];
+      if (req.method === "GET" && path === "/api/health") {
         return send(res, 200, { ok: true });
       }
-      if (req.method === "POST" && url.pathname === "/api/contact") {
+      if (req.method === "POST" && path === "/api/contact") {
         handlePost(req, res).catch(() => {
           try { send(res, 500, { ok: false, erreur: "erreur interne" }); } catch {}
         });
