@@ -26,7 +26,7 @@ export const ui = {
     "formulaire.envoyer": "Envoyer",
     "formulaire.envoi": "Envoi en cours…",
     "formulaire.envoye": "Message envoyé. Merci.",
-    "formulaire.invalide": "Vérifiez les champs\u00a0: adresse e-mail complète et message d’au moins 10 caractères.",
+    "formulaire.invalide": "Vérifiez les champs\u00a0: nom, adresse e-mail complète et message d’au moins 10 caractères.",
     "formulaire.limite": "Trop de messages envoyés. Réessayez plus tard ou écrivez-moi sur LinkedIn.",
     "formulaire.echec": "L’envoi a échoué. Écrivez-moi sur LinkedIn.",
     "erreur.onglet": "Page introuvable · Anthony Pereira",

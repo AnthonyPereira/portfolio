@@ -1,3 +1,6 @@
+// 5 000 caractères de 3 octets, plus les autres champs.
+const MAX_BODY_BYTES = 32_768;
+
 export function createHandler({ env, fetchImpl = fetch, getNow = Date.now }) {
   const perIp = new Map();
   const globalHits = [];
@@ -28,13 +31,13 @@ export function createHandler({ env, fetchImpl = fetch, getNow = Date.now }) {
     }
     req.on("data", (chunk) => {
       size += chunk.length;
-      if (size <= 10240) chunks.push(chunk);
+      if (size <= MAX_BODY_BYTES) chunks.push(chunk);
       else if (size > 1_048_576) {
         finish(null, true);
         req.destroy();
       }
     });
-    req.on("end", () => finish(Buffer.concat(chunks).toString("utf8"), size > 10240));
+    req.on("end", () => finish(Buffer.concat(chunks).toString("utf8"), size > MAX_BODY_BYTES));
     req.on("error", () => finish(null, true));
   }
 
@@ -90,7 +93,7 @@ export function createHandler({ env, fetchImpl = fetch, getNow = Date.now }) {
         ipHits.push(ts);
         perIp.set(ip, ipHits);
 
-        if (parsed.site !== undefined && parsed.site !== "") return send(res, 200, { ok: true });
+        if (parsed.reference_interne !== undefined && parsed.reference_interne !== "") return send(res, 200, { ok: true });
 
         if (!validate(parsed)) return send(res, 400, { ok: false, erreur: "champs invalides" });
         const nom = parsed.nom.trim();

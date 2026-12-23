@@ -10,53 +10,51 @@ import { translate } from "../i18n/ui";
   </label>
   <label>
     {translate("formulaire.email")}
-    <input name="email" type="email" autocomplete="email" required maxlength="254" />
+    <input name="email" type="email" autocomplete="email" required pattern="[^@\s]+@[^@\s]+\.[^@\s]+" maxlength="254" />
   </label>
-  <label class="formulaire__message">
+  <label class="formulaire__large">
     {translate("formulaire.message")}
     <textarea name="message" rows="6" required minlength="10" maxlength="5000"></textarea>
   </label>
   <!-- Piège à robots : un humain ne le voit pas et le laisse vide. -->
   <div class="masque" aria-hidden="true">
-    <input name="site" tabindex="-1" autocomplete="off" />
+    <input name="reference_interne" tabindex="-1" autocomplete="off" />
   </div>
-  <p class="discret formulaire__message">{translate("formulaire.usage")}</p>
+  <p class="discret formulaire__large">{translate("formulaire.usage")}</p>
   <button type="submit">{translate("formulaire.envoyer")}</button>
   <p class="formulaire__etat" role="status"></p>
 </form>
 
 <script>
+  import { chooseStateKey, sendMessage } from "../contact/envoi";
   import { translate } from "../i18n/ui";
 
   const formulaire = document.querySelector<HTMLFormElement>(".formulaire")!;
   const bouton = formulaire.querySelector("button")!;
   const etat = formulaire.querySelector('[role="status"]')!;
+  const saisies = formulaire.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea");
+  let isSending = false;
 
-  async function sendMessage(champs: FormData): Promise<number> {
-    const reponse = await fetch("/api/contact", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(Object.fromEntries(champs)),
-      signal: AbortSignal.timeout(15_000),
-    });
-    return reponse.status;
-  }
-
-  function chooseStateKey(statut: number) {
-    if (statut === 200) return "formulaire.envoye";
-    if (statut === 400 || statut === 413) return "formulaire.invalide";
-    if (statut === 429) return "formulaire.limite";
-    return "formulaire.echec";
+  // Ni « disabled » ni retrait du bouton : le focus clavier reste en place.
+  function lockForm(isLocked: boolean) {
+    isSending = isLocked;
+    bouton.setAttribute("aria-disabled", String(isLocked));
+    saisies.forEach((saisie) => (saisie.readOnly = isLocked));
   }
 
   formulaire.addEventListener("submit", async (evenement) => {
     evenement.preventDefault();
-    bouton.disabled = true;
+    if (isSending) return;
+    const champs = new FormData(formulaire);
+    lockForm(true);
     etat.textContent = translate("formulaire.envoi");
-    const statut = await sendMessage(new FormData(formulaire)).catch(() => 0);
+    const statut = await sendMessage(champs).catch((erreur) => {
+      console.error("envoi du formulaire", erreur);
+      return 0;
+    });
     if (statut === 200) formulaire.reset();
     etat.textContent = translate(chooseStateKey(statut));
-    bouton.disabled = false;
+    lockForm(false);
   });
 
   formulaire.hidden = false;
@@ -112,7 +110,7 @@ import { translate } from "../i18n/ui";
     cursor: pointer;
   }
 
-  button:disabled {
+  button[aria-disabled="true"] {
     cursor: wait;
     color: var(--gris);
   }
@@ -126,7 +124,7 @@ import { translate } from "../i18n/ui";
       grid-template-columns: 1fr 1fr;
     }
 
-    .formulaire__message,
+    .formulaire__large,
     .formulaire__etat,
     button {
       grid-column: 1 / -1;
