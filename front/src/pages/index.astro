@@ -4,7 +4,15 @@ import { t } from "../i18n/ui";
 ---
 
 <Layout title={t("accueil.titre")} description={t("accueil.accroche")}>
-  <h1>{t("accueil.titre")}</h1>
-  <p>{t("accueil.accroche")}</p>
-  <p>{t("accueil.bientot")}</p>
+  <div class="ouverture grille">
+    <div class="ouverture__bloc" aria-hidden="true"></div>
+    <h1 class="ouverture__titre affiche">{t("accueil.titre")}</h1>
+  </div>
+  <div class="suite grille">
+    <p class="statut col-repere">
+      <span class="marque" aria-hidden="true"></span>
+      {t("accueil.bientot")}
+    </p>
+    <p class="chapo col-texte">{t("accueil.accroche")}</p>
+  </div>
 </Layout>

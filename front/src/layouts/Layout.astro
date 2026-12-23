@@ -1,10 +1,15 @@
 ---
+import "@fontsource-variable/archivo/wdth.css";
+import "../styles/global.css";
+import { t } from "../i18n/ui";
+
 interface Props {
   title: string;
   description: string;
 }
 
 const { title, description } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
@@ -14,8 +19,33 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content={t("site.nom")} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url.href} />
   </head>
   <body>
-    <slot />
+    <a class="evitement" href="#contenu">{t("nav.evitement")}</a>
+    <header class="conteneur">
+      <div class="entete__ligne">
+        <a class="entete__nom" href="/">
+          <span class="marque" aria-hidden="true"></span>
+          {t("site.nom")}
+        </a>
+      </div>
+    </header>
+    <main id="contenu" class="conteneur" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="conteneur">
+      <ul class="pied__ligne">
+        <li><a href="https://www.linkedin.com/in/anthony-pereira1/">{t("pied.linkedin")}</a></li>
+        <li><a href="https://github.com/AnthonyPereira">{t("pied.github")}</a></li>
+      </ul>
+    </footer>
   </body>
 </html>
