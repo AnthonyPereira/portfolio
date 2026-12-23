@@ -1,0 +1,133 @@
+---
+import { translate } from "../i18n/ui";
+---
+
+<!-- Masqué tant que le script n'est pas chargé : sans lui l'envoi échouerait. -->
+<form class="formulaire" hidden>
+  <label>
+    {translate("formulaire.nom")}
+    <input name="nom" autocomplete="name" required maxlength="100" />
+  </label>
+  <label>
+    {translate("formulaire.email")}
+    <input name="email" type="email" autocomplete="email" required pattern="[^@\s]+@[^@\s]+\.[^@\s]+" maxlength="254" />
+  </label>
+  <label class="formulaire__large">
+    {translate("formulaire.message")}
+    <textarea name="message" rows="6" required minlength="10" maxlength="5000"></textarea>
+  </label>
+  <!-- Piège à robots : un humain ne le voit pas et le laisse vide. -->
+  <div class="masque" aria-hidden="true">
+    <input name="reference_interne" tabindex="-1" autocomplete="off" />
+  </div>
+  <p class="discret formulaire__large">{translate("formulaire.usage")}</p>
+  <button type="submit">{translate("formulaire.envoyer")}</button>
+  <p class="formulaire__etat" role="status"></p>
+</form>
+
+<script>
+  import { chooseStateKey, sendMessage } from "../contact/envoi";
+  import { translate } from "../i18n/ui";
+
+  const formulaire = document.querySelector<HTMLFormElement>(".formulaire")!;
+  const bouton = formulaire.querySelector("button")!;
+  const etat = formulaire.querySelector('[role="status"]')!;
+  const saisies = formulaire.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea");
+  let isSending = false;
+
+  // Ni « disabled » ni retrait du bouton : le focus clavier reste en place.
+  function lockForm(isLocked: boolean) {
+    isSending = isLocked;
+    bouton.setAttribute("aria-disabled", String(isLocked));
+    saisies.forEach((saisie) => (saisie.readOnly = isLocked));
+  }
+
+  formulaire.addEventListener("submit", async (evenement) => {
+    evenement.preventDefault();
+    if (isSending) return;
+    const champs = new FormData(formulaire);
+    lockForm(true);
+    etat.textContent = translate("formulaire.envoi");
+    const statut = await sendMessage(champs).catch((erreur) => {
+      console.error("envoi du formulaire", erreur);
+      return 0;
+    });
+    if (statut === 200) formulaire.reset();
+    etat.textContent = translate(chooseStateKey(statut));
+    lockForm(false);
+  });
+
+  formulaire.hidden = false;
+</script>
+
+<style>
+  .formulaire {
+    display: grid;
+    gap: var(--e-3) var(--gouttiere);
+    max-width: 40rem;
+    margin-bottom: var(--e-5);
+  }
+
+  .formulaire[hidden] {
+    display: none;
+  }
+
+  label {
+    display: grid;
+    gap: var(--e-1);
+    font-size: var(--t-petit);
+    font-weight: 700;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    padding: var(--e-1) 0;
+    border: 0;
+    border-bottom: var(--filet);
+    border-radius: 0;
+    background: var(--blanc);
+    color: var(--encre);
+    font: inherit;
+    font-size: var(--t-corps);
+    font-weight: 400;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  button {
+    justify-self: start;
+    padding: var(--e-1) 0;
+    border: 0;
+    border-bottom: var(--filet-epais);
+    background: none;
+    color: var(--encre);
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  button[aria-disabled="true"] {
+    cursor: wait;
+    color: var(--gris);
+  }
+
+  .formulaire__etat {
+    font-weight: 600;
+  }
+
+  @media (min-width: 48rem) {
+    .formulaire {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .formulaire__large,
+    .formulaire__etat,
+    button {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

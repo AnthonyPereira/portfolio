@@ -1,0 +1,280 @@
+---
+import { render } from "astro:content";
+import FormulaireContact from "../components/FormulaireContact.astro";
+import LiensProjet from "../components/LiensProjet.astro";
+import ListeDatee from "../components/ListeDatee.astro";
+import { competences, experiences, formations, ia, presentation } from "../content/textes.fr";
+import { translate } from "../i18n/ui";
+import Layout from "../layouts/Layout.astro";
+import { extractSlug, loadProjects } from "../projets";
+
+const projets = await loadProjects();
+// Tous les projets ont la même présentation sur l'accueil.
+const cartes = await Promise.all(
+  projets.map(async (projet) => ({
+    ...projet.data,
+    page: projet.data.page ? `/projets/${extractSlug(projet)}/` : undefined,
+    Contenu: (await render(projet)).Content,
+  }))
+);
+const [axePrincipal, ...autresAxes] = ia.axes;
+const ancres = ["presentation", "ia", "projets", "experiences", "formation", "competences", "contact"] as const;
+---
+
+<Layout title={translate("accueil.titre")} description={translate("accueil.accroche")}>
+  <nav slot="navigation" class="navigation" aria-label={translate("nav.sections")}>
+    <ul>
+      {ancres.map((ancre) => <li><a href={`#${ancre}`}>{translate(`section.${ancre}`)}</a></li>)}
+    </ul>
+  </nav>
+
+  <div class="ouverture grille">
+    <div class="ouverture__bloc" aria-hidden="true"></div>
+    <h1 class="ouverture__titre affiche">{translate("accueil.titre")}</h1>
+    <img class="col-repere ouverture__photo" src="/photo.jpg" alt={translate("accueil.portrait")} width="400" height="400" />
+    <p class="chapo col-texte ouverture__accroche">{translate("accueil.accroche")}</p>
+  </div>
+
+  <section id="presentation" class="section grille" aria-labelledby="titre-presentation">
+    <h2 id="titre-presentation" class="section__titre col-repere">{translate("section.presentation")}</h2>
+    <div class="col-contenu">
+      <h3 class="titre presentation__titre">{presentation.titre}</h3>
+      <div class="presentation__texte">
+        {presentation.paragraphes.map((paragraphe) => <p>{paragraphe}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section id="ia" class="section grille" aria-labelledby="titre-ia">
+    <h2 id="titre-ia" class="section__titre col-repere">{translate("section.ia")}</h2>
+    <div class="col-contenu">
+      <h3 class="titre">{ia.titre}</h3>
+      <p class="chapo ia__chapeau">{ia.chapeau}</p>
+      <div class="axe-principal">
+        <h4>{axePrincipal.titre}</h4>
+        <p>{axePrincipal.texte}</p>
+      </div>
+      <ul role="list" class="axes">
+        {autresAxes.map((axe) => (
+          <li>
+            <h4>{axe.titre}</h4>
+            <p>{axe.texte}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section id="projets" class="section grille" aria-labelledby="titre-projets">
+    <h2 id="titre-projets" class="section__titre col-repere">{translate("section.projets")}</h2>
+    <div class="col-contenu">
+      {cartes.map(({ titre, resume, apercu, github, demo, page, Contenu }) => (
+        <article class="bloc-projet">
+          <h3 class="bloc-projet__nom">{titre}</h3>
+          <div class="bloc-projet__texte">
+            <p class="bloc-projet__resume">{resume}</p>
+            {apercu ? <p>{apercu}</p> : <Contenu />}
+            <LiensProjet titre={titre} github={github} demo={demo} page={page} />
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="experiences" class="section grille" aria-labelledby="titre-experiences">
+    <h2 id="titre-experiences" class="section__titre col-repere">{translate("section.experiences")}</h2>
+    <div class="col-contenu">
+      <ListeDatee entrees={experiences.map(({ role, ...reste }) => ({ ...reste, titre: role }))} />
+    </div>
+  </section>
+
+  <section id="formation" class="section grille" aria-labelledby="titre-formation">
+    <h2 id="titre-formation" class="section__titre col-repere">{translate("section.formation")}</h2>
+    <div class="col-contenu">
+      <ListeDatee entrees={formations} />
+    </div>
+  </section>
+
+  <section id="competences" class="section grille" aria-labelledby="titre-competences">
+    <h2 id="titre-competences" class="section__titre col-repere">{translate("section.competences")}</h2>
+    <div class="col-contenu competences">
+      {competences.map(({ groupe, liste }) => (
+        <div class="competences__groupe">
+          <h3>{groupe}</h3>
+          <ul role="list">
+            {liste.map((competence) => <li>{competence}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="contact" class="section grille" aria-labelledby="titre-contact">
+    <h2 id="titre-contact" class="section__titre col-repere">{translate("section.contact")}</h2>
+    <div class="col-contenu">
+      <FormulaireContact />
+      <ul role="list" class="contact">
+        <li><a href="https://www.linkedin.com/in/anthony-pereira1/">{translate("pied.linkedin")}</a></li>
+        <li><a href="https://github.com/AnthonyPereira">{translate("pied.github")}</a></li>
+      </ul>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .ouverture__photo {
+    width: min(100%, 12rem);
+    height: auto;
+    aspect-ratio: 1;
+    margin-top: var(--e-3);
+  }
+
+  .grille > .ouverture__accroche {
+    margin-top: var(--e-3);
+    max-width: 40rem;
+  }
+
+  .presentation__titre {
+    margin-bottom: var(--e-4);
+  }
+
+  .presentation__texte {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--e-2) var(--gouttiere);
+    max-width: 52rem;
+  }
+
+  .ia__chapeau {
+    max-width: 44rem;
+    margin-top: var(--e-3);
+  }
+
+  /* Premier axe : filet rouge épais, sans fond. */
+  .axe-principal {
+    margin-top: var(--e-4);
+    padding-top: var(--e-3);
+    border-top: var(--filet-epais);
+  }
+
+  .axe-principal h4 {
+    margin: 0 0 var(--e-2);
+    font-size: var(--t-titre);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .axe-principal p {
+    max-width: 34rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .axes {
+    display: grid;
+    gap: var(--e-4) var(--gouttiere);
+    margin-top: var(--e-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .axes li {
+    padding-top: var(--e-2);
+    border-top: var(--filet);
+  }
+
+  .axes h4 {
+    margin: 0 0 var(--e-2);
+    font-size: 1.25rem;
+    line-height: 1.15;
+  }
+
+  .bloc-projet + .bloc-projet {
+    margin-top: var(--e-5);
+  }
+
+  .bloc-projet {
+    display: grid;
+    gap: var(--e-2) var(--gouttiere);
+    padding-top: var(--e-2);
+    border-top: var(--filet);
+  }
+
+  .bloc-projet__nom {
+    font-size: var(--t-chapo);
+    font-weight: 800;
+  }
+
+  .bloc-projet__texte > :global(* + *) {
+    margin-top: var(--e-2);
+  }
+
+  .bloc-projet__texte {
+    max-width: 40rem;
+  }
+
+  .bloc-projet__resume {
+    font-size: 1.25rem;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  .competences {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: var(--e-4) var(--gouttiere);
+  }
+
+  .competences__groupe {
+    padding-top: var(--e-2);
+    border-top: 0.25rem solid var(--encre);
+  }
+
+  .competences h3 {
+    margin-bottom: var(--e-3);
+    font-size: 1.25rem;
+  }
+
+  .competences ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  .competences li {
+    padding-block: var(--e-1);
+    border-top: 1px solid #d9d9d9;
+  }
+
+  .contact {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .contact a {
+    display: block;
+    padding-block: var(--e-2);
+    border-bottom: var(--filet);
+    font-size: var(--t-titre);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-decoration: none;
+  }
+
+  .contact li:first-child a {
+    padding-top: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .axes {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .bloc-projet {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+  }
+</style>

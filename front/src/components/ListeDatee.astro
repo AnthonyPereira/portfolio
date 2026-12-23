@@ -1,0 +1,49 @@
+---
+interface Props {
+  entrees: { periode: string; titre: string; lieu: string; texte?: string }[];
+}
+
+const { entrees } = Astro.props;
+---
+
+<ol role="list" class="liste datee">
+  {entrees.map(({ periode, titre, lieu, texte }) => (
+    <li class="datee__entree">
+      <p class="datee__periode">{periode}</p>
+      <div>
+        <h3 class="datee__titre">{titre}</h3>
+        <p class="discret">{lieu}</p>
+        {texte && <p class="datee__texte">{texte}</p>}
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .datee__entree {
+    display: grid;
+    gap: var(--e-1) var(--gouttiere);
+  }
+
+  .datee__periode {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .datee__titre {
+    font-size: 1.375rem;
+    font-weight: 750;
+    margin-bottom: var(--e-1);
+  }
+
+  .datee__texte {
+    max-width: 36rem;
+    margin-top: var(--e-2);
+  }
+
+  @media (min-width: 48rem) {
+    .datee__entree {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+  }
+</style>
