@@ -9,5 +9,11 @@ export default defineConfig({
       prefixDefaultLocale: false
     }
   },
-  output: "static"
+  output: "static",
+  vite: {
+    // La CSP interdit les scripts en ligne : aucune ressource n'est incorporée dans les pages.
+    build: { assetsInlineLimit: 0 },
+    // Pour « astro dev » seulement ; en production, Traefik route /api/contact vers « back ».
+    server: { proxy: { "/api": "http://127.0.0.1:3000" } }
+  }
 });

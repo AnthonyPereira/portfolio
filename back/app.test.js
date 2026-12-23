@@ -64,7 +64,7 @@ test("415 si content-type incorrect", async () => {
 test("413 si corps trop grand", async () => {
   const server = await startServer(createHandler({ env }));
   try {
-    const big = JSON.stringify({ ...valid, message: "x".repeat(11000) });
+    const big = JSON.stringify({ ...valid, message: "x".repeat(40_000) });
     const r = await request(server, "POST", "/api/contact", { headers: jsonHeaders, body: big });
     assert.equal(r.status, 413);
   } finally { server.close(); }
@@ -86,11 +86,11 @@ test("400 si JSON pas un objet", async () => {
   } finally { server.close(); }
 });
 
-test("piège à robots : site non vide -> 200 sans envoi", async () => {
+test("piège à robots : champ caché non vide -> 200 sans envoi", async () => {
   let called = 0;
   const server = await startServer(createHandler({ env, fetchImpl: async () => { called++; return { ok: true }; } }));
   try {
-    const r = await request(server, "POST", "/api/contact", { headers: jsonHeaders, body: JSON.stringify({ ...valid, site: "http://spam" }) });
+    const r = await request(server, "POST", "/api/contact", { headers: jsonHeaders, body: JSON.stringify({ ...valid, reference_interne: "http://spam" }) });
     assert.equal(r.status, 200);
     assert.deepEqual(r.body, { ok: true });
     assert.equal(called, 0);
@@ -210,7 +210,7 @@ const fakeSend = async () => new Response("{}");
 
 test("la limite tient face à des requêtes simultanées", async () => {
   const { server, post } = await startApp({ env: {} });
-  const statuses = await Promise.all(Array.from({ length: 12 }, () => post({ site: "robot" })));
+  const statuses = await Promise.all(Array.from({ length: 12 }, () => post({ reference_interne: "robot" })));
   server.close();
   assert.equal(statuses.filter((status) => status === 200).length, 5);
   assert.equal(statuses.filter((status) => status === 429).length, 7);
@@ -218,7 +218,7 @@ test("la limite tient face à des requêtes simultanées", async () => {
 
 test("les robots ne consomment pas le quota global", async () => {
   const { server, post } = await startApp({ env: fullEnv, fetchImpl: fakeSend });
-  for (let i = 0; i < 60; i++) await post({ site: "robot" }, { "cf-connecting-ip": `10.0.0.${i}` });
+  for (let i = 0; i < 60; i++) await post({ reference_interne: "robot" }, { "cf-connecting-ip": `10.0.0.${i}` });
   assert.equal(await post(validBody, { "cf-connecting-ip": "10.1.0.1" }), 200);
   server.close();
 });
@@ -232,17 +232,17 @@ test("un corps de 1 Mo reçoit 413", async () => {
 test("la fenêtre d'une heure expire", async () => {
   let time = 0;
   const { server, post } = await startApp({ env: {}, getNow: () => time });
-  for (let i = 0; i < 5; i++) await post({ site: "robot" });
-  assert.equal(await post({ site: "robot" }), 429);
+  for (let i = 0; i < 5; i++) await post({ reference_interne: "robot" });
+  assert.equal(await post({ reference_interne: "robot" }), 429);
   time = 3_600_001;
-  assert.equal(await post({ site: "robot" }), 200);
+  assert.equal(await post({ reference_interne: "robot" }), 200);
   server.close();
 });
 
 test("les adresses IPv6 d'un même /64 partagent la limite", async () => {
   const { server, post } = await startApp({ env: {} });
-  for (let i = 1; i <= 5; i++) await post({ site: "robot" }, { "cf-connecting-ip": `2001:db8:1:2::${i}` });
-  assert.equal(await post({ site: "robot" }, { "cf-connecting-ip": "2001:db8:1:2:ff::9" }), 429);
+  for (let i = 1; i <= 5; i++) await post({ reference_interne: "robot" }, { "cf-connecting-ip": `2001:db8:1:2::${i}` });
+  assert.equal(await post({ reference_interne: "robot" }, { "cf-connecting-ip": "2001:db8:1:2:ff::9" }), 429);
   server.close();
 });
 
@@ -258,7 +258,13 @@ test("le quota global expire après 24 heures", async () => {
 
 test("X-Forwarded-For ne permet pas de contourner la limite", async () => {
   const { server, post } = await startApp({ env: {} });
-  for (let i = 0; i < 5; i++) await post({ site: "robot" }, { "x-forwarded-for": `10.0.0.${i}` });
-  assert.equal(await post({ site: "robot" }, { "x-forwarded-for": "10.9.9.9" }), 429);
+  for (let i = 0; i < 5; i++) await post({ reference_interne: "robot" }, { "x-forwarded-for": `10.0.0.${i}` });
+  assert.equal(await post({ reference_interne: "robot" }, { "x-forwarded-for": "10.9.9.9" }), 429);
+  server.close();
+});
+
+test("5 000 caractères multioctets passent", async () => {
+  const { server, post } = await startApp({ env: fullEnv, fetchImpl: fakeSend });
+  assert.equal(await post({ ...validBody, message: "中".repeat(5000) }), 200);
   server.close();
 });

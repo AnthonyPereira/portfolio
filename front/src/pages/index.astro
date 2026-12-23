@@ -1,5 +1,6 @@
 ---
 import { render } from "astro:content";
+import FormulaireContact from "../components/FormulaireContact.astro";
 import LiensProjet from "../components/LiensProjet.astro";
 import ListeDatee from "../components/ListeDatee.astro";
 import { competences, experiences, formations, ia, presentation } from "../content/textes.fr";
@@ -110,10 +111,13 @@ const ancres = ["presentation", "ia", "projets", "experiences", "formation", "co
 
   <section id="contact" class="section grille" aria-labelledby="titre-contact">
     <h2 id="titre-contact" class="section__titre col-repere">{translate("section.contact")}</h2>
-    <ul role="list" class="col-contenu contact">
-      <li><a href="https://www.linkedin.com/in/anthony-pereira1/">{translate("pied.linkedin")}</a></li>
-      <li><a href="https://github.com/AnthonyPereira">{translate("pied.github")}</a></li>
-    </ul>
+    <div class="col-contenu">
+      <FormulaireContact />
+      <ul role="list" class="contact">
+        <li><a href="https://www.linkedin.com/in/anthony-pereira1/">{translate("pied.linkedin")}</a></li>
+        <li><a href="https://github.com/AnthonyPereira">{translate("pied.github")}</a></li>
+      </ul>
+    </div>
   </section>
 </Layout>
 

@@ -22,9 +22,12 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - run: npm ci
+      - run: npm test
       - run: npm run check
       - run: npm run build
       - run: test -f dist/projets/analyse-parts/index.html
+      - name: Aucun script en ligne (CSP)
+        run: "! grep -rhoE '<script[^>]*>' dist --include=*.html | grep -v ' src='"
 
   back:
     runs-on: ubuntu-latest
