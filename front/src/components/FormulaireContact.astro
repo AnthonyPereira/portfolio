@@ -1,0 +1,135 @@
+---
+import { translate } from "../i18n/ui";
+---
+
+<!-- Masqué tant que le script n'est pas chargé : sans lui l'envoi échouerait. -->
+<form class="formulaire" hidden>
+  <label>
+    {translate("formulaire.nom")}
+    <input name="nom" autocomplete="name" required maxlength="100" />
+  </label>
+  <label>
+    {translate("formulaire.email")}
+    <input name="email" type="email" autocomplete="email" required maxlength="254" />
+  </label>
+  <label class="formulaire__message">
+    {translate("formulaire.message")}
+    <textarea name="message" rows="6" required minlength="10" maxlength="5000"></textarea>
+  </label>
+  <!-- Piège à robots : un humain ne le voit pas et le laisse vide. -->
+  <div class="masque" aria-hidden="true">
+    <input name="site" tabindex="-1" autocomplete="off" />
+  </div>
+  <p class="discret formulaire__message">{translate("formulaire.usage")}</p>
+  <button type="submit">{translate("formulaire.envoyer")}</button>
+  <p class="formulaire__etat" role="status"></p>
+</form>
+
+<script>
+  import { translate } from "../i18n/ui";
+
+  const formulaire = document.querySelector<HTMLFormElement>(".formulaire")!;
+  const bouton = formulaire.querySelector("button")!;
+  const etat = formulaire.querySelector('[role="status"]')!;
+
+  async function sendMessage(champs: FormData): Promise<number> {
+    const reponse = await fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.fromEntries(champs)),
+      signal: AbortSignal.timeout(15_000),
+    });
+    return reponse.status;
+  }
+
+  function chooseStateKey(statut: number) {
+    if (statut === 200) return "formulaire.envoye";
+    if (statut === 400 || statut === 413) return "formulaire.invalide";
+    if (statut === 429) return "formulaire.limite";
+    return "formulaire.echec";
+  }
+
+  formulaire.addEventListener("submit", async (evenement) => {
+    evenement.preventDefault();
+    bouton.disabled = true;
+    etat.textContent = translate("formulaire.envoi");
+    const statut = await sendMessage(new FormData(formulaire)).catch(() => 0);
+    if (statut === 200) formulaire.reset();
+    etat.textContent = translate(chooseStateKey(statut));
+    bouton.disabled = false;
+  });
+
+  formulaire.hidden = false;
+</script>
+
+<style>
+  .formulaire {
+    display: grid;
+    gap: var(--e-3) var(--gouttiere);
+    max-width: 40rem;
+    margin-bottom: var(--e-5);
+  }
+
+  .formulaire[hidden] {
+    display: none;
+  }
+
+  label {
+    display: grid;
+    gap: var(--e-1);
+    font-size: var(--t-petit);
+    font-weight: 700;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    padding: var(--e-1) 0;
+    border: 0;
+    border-bottom: var(--filet);
+    border-radius: 0;
+    background: var(--blanc);
+    color: var(--encre);
+    font: inherit;
+    font-size: var(--t-corps);
+    font-weight: 400;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  button {
+    justify-self: start;
+    padding: var(--e-1) 0;
+    border: 0;
+    border-bottom: var(--filet-epais);
+    background: none;
+    color: var(--encre);
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: wait;
+    color: var(--gris);
+  }
+
+  .formulaire__etat {
+    font-weight: 600;
+  }
+
+  @media (min-width: 48rem) {
+    .formulaire {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .formulaire__message,
+    .formulaire__etat,
+    button {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
