@@ -11,7 +11,7 @@ interface Props {
 const { titre, github, demo, page } = Astro.props;
 ---
 
-<ul class="actions">
+<ul role="list" class="actions">
   {page && (
     <li><a href={page}>{translate("projet.lire")}<span class="masque"> : {titre}</span></a></li>
   )}

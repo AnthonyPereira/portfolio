@@ -6,7 +6,7 @@ interface Props {
 const { entrees } = Astro.props;
 ---
 
-<ol class="liste datee">
+<ol role="list" class="liste datee">
   {entrees.map(({ periode, titre, lieu, texte }) => (
     <li class="datee__entree">
       <p class="datee__periode">{periode}</p>

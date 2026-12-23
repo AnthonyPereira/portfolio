@@ -4,6 +4,7 @@ export const ui = {
     "nav.evitement": "Aller au contenu",
     "pied.linkedin": "LinkedIn",
     "pied.github": "GitHub",
+    "accueil.portrait": "Portrait d'Anthony Pereira",
     "accueil.titre": "Anthony Pereira",
     "accueil.accroche": "Ingénieur logiciel à\u00a0Lille. Développement et IA agentique.",
     "nav.sections": "Sections de l’accueil",

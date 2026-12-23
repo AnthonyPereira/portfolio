@@ -8,11 +8,11 @@ import Layout from "../layouts/Layout.astro";
 import { extractSlug, loadProjects } from "../projets";
 
 const projets = await loadProjects();
-// Seul le projet d'ordre 1 a sa propre page ; tous ont la même présentation sur l'accueil.
+// Tous les projets ont la même présentation sur l'accueil.
 const cartes = await Promise.all(
   projets.map(async (projet) => ({
     ...projet.data,
-    page: projet.data.ordre === 1 ? `/projets/${extractSlug(projet)}/` : undefined,
+    page: projet.data.page ? `/projets/${extractSlug(projet)}/` : undefined,
     Contenu: (await render(projet)).Content,
   }))
 );
@@ -30,7 +30,7 @@ const ancres = ["presentation", "ia", "projets", "experiences", "formation", "co
   <div class="ouverture grille">
     <div class="ouverture__bloc" aria-hidden="true"></div>
     <h1 class="ouverture__titre affiche">{translate("accueil.titre")}</h1>
-    <img class="col-repere ouverture__photo" src="/photo.jpg" alt={translate("accueil.titre")} width="400" height="400" />
+    <img class="col-repere ouverture__photo" src="/photo.jpg" alt={translate("accueil.portrait")} width="400" height="400" />
     <p class="chapo col-texte ouverture__accroche">{translate("accueil.accroche")}</p>
   </div>
 
@@ -53,7 +53,7 @@ const ancres = ["presentation", "ia", "projets", "experiences", "formation", "co
         <h4>{axePrincipal.titre}</h4>
         <p>{axePrincipal.texte}</p>
       </div>
-      <ul class="axes">
+      <ul role="list" class="axes">
         {autresAxes.map((axe) => (
           <li>
             <h4>{axe.titre}</h4>
@@ -100,7 +100,7 @@ const ancres = ["presentation", "ia", "projets", "experiences", "formation", "co
       {competences.map(({ groupe, liste }) => (
         <div class="competences__groupe">
           <h3>{groupe}</h3>
-          <ul>
+          <ul role="list">
             {liste.map((competence) => <li>{competence}</li>)}
           </ul>
         </div>
@@ -110,7 +110,7 @@ const ancres = ["presentation", "ia", "projets", "experiences", "formation", "co
 
   <section id="contact" class="section grille" aria-labelledby="titre-contact">
     <h2 id="titre-contact" class="section__titre col-repere">{translate("section.contact")}</h2>
-    <ul class="col-contenu contact">
+    <ul role="list" class="col-contenu contact">
       <li><a href="https://www.linkedin.com/in/anthony-pereira1/">{translate("pied.linkedin")}</a></li>
       <li><a href="https://github.com/AnthonyPereira">{translate("pied.github")}</a></li>
     </ul>

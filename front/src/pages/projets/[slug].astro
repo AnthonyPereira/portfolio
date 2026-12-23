@@ -8,7 +8,7 @@ import { extractSlug, loadProjects, type Projet } from "../../projets";
 export async function getStaticPaths() {
   const projets = await loadProjects();
   return projets
-    .filter(({ data }) => data.ordre === 1)
+    .filter(({ data }) => data.page)
     .map((projet) => ({ params: { slug: extractSlug(projet) }, props: { projet } }));
 }
 

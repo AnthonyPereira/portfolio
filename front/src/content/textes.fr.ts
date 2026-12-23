@@ -1,4 +1,4 @@
-// Textes de l'accueil. À valider par Anthony avant publication.
+// Textes de l'accueil.
 export const presentation = {
   titre: "Comprendre le métier, puis construire",
   paragraphes: [

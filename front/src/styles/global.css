@@ -97,11 +97,6 @@ a:hover {
   outline-offset: 4px;
 }
 
-::selection {
-  background: var(--rouge);
-  color: var(--blanc);
-}
-
 /* Structure */
 
 .conteneur {
@@ -221,17 +216,13 @@ a:hover {
   left: var(--marge);
   top: var(--e-1);
   padding: var(--e-1) var(--e-2);
-  background: var(--encre);
-  color: var(--blanc);
+  background: var(--blanc);
+  border: 2px solid var(--encre);
   transform: translateY(-200%);
 }
 
 .evitement:focus {
   transform: none;
-}
-
-.evitement:hover {
-  color: var(--blanc);
 }
 
 .entete__ligne {
@@ -293,7 +284,7 @@ main {
   font-weight: 600;
 }
 
-/* Affiche d'accueil (page provisoire et 404) */
+/* Affiche d'accueil (accueil et 404) */
 
 .ouverture {
   padding-block: clamp(var(--e-4), 10vh, var(--e-6)) var(--e-5);
