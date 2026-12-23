@@ -1,0 +1,22 @@
+---
+import { translate } from "../i18n/ui";
+
+interface Props {
+  titre: string;
+  github: string;
+  demo?: string;
+  page?: string;
+}
+
+const { titre, github, demo, page } = Astro.props;
+---
+
+<ul class="actions">
+  {page && (
+    <li><a class="actions__principale" href={page}>{translate("projet.lire")}<span class="masque"> : {titre}</span></a></li>
+  )}
+  {demo && (
+    <li><a href={demo}>{translate("projet.application")}<span class="masque"> : {titre}</span></a></li>
+  )}
+  <li><a href={github}>{translate("projet.github")}<span class="masque"> : {titre}</span></a></li>
+</ul>

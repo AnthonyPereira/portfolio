@@ -11,7 +11,7 @@ export const ia = {
   titre: "Je code avec des agents",
   chapeau: "Je leur confie une grande partie du travail. Les décisions restent les miennes.",
   axes: [
-    { titre: "Coder avec des agents", texte: "Brainstorming, idées, analyse de faisabilité et développement leur sont confiés. Je tranche." },
+    { titre: "Ma méthode", texte: "Brainstorming, idées, analyse de faisabilité et développement leur sont confiés. Je tranche." },
     { titre: "Concevoir des skills", texte: "J'écris des skills qui fixent mes règles, pour obtenir un code plus lisible." },
     { titre: "Intégrer un LLM", texte: "Dans Analyse Parts, un modèle de langage lit les rapports annuels. Il n'entre jamais dans le calcul des notes." },
     { titre: "M'héberger moi-même", texte: "Mes applications tournent sur un serveur chez moi, déployées depuis GitHub." },

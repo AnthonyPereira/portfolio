@@ -144,6 +144,10 @@ a:hover {
   padding-block: var(--e-3) var(--e-6);
 }
 
+.section[id] {
+  scroll-margin-top: var(--e-2);
+}
+
 .section__titre {
   counter-increment: section;
   font-size: var(--t-petit);
@@ -232,7 +236,10 @@ a:hover {
 
 .entete__ligne {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--e-1) var(--e-4);
   padding-block: var(--e-3);
   border-bottom: var(--filet);
 }
@@ -243,6 +250,26 @@ a:hover {
   gap: 0.75rem;
   font-weight: 700;
   text-decoration: none;
+}
+
+.navigation ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--e-3);
+  padding: 0;
+  list-style: none;
+}
+
+.navigation a {
+  display: inline-block;
+  padding-block: var(--e-1);
+  font-size: var(--t-petit);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.navigation a:hover {
+  text-decoration: underline;
 }
 
 main {
@@ -287,11 +314,41 @@ main {
   padding-block: var(--e-3) var(--e-5);
 }
 
-.statut {
+/* Liens d'un projet */
+
+.actions {
   display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-1) var(--e-3);
+  padding: 0;
+  list-style: none;
+}
+
+.actions a {
+  display: inline-block;
+  padding-block: var(--e-1);
   font-weight: 700;
+}
+
+.actions .actions__principale {
+  padding: var(--e-2) var(--e-3);
+  background: var(--encre);
+  color: var(--blanc);
+  text-decoration: none;
+}
+
+.actions .actions__principale:hover {
+  text-decoration: underline;
+}
+
+.masque {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (min-width: 48rem) {
