@@ -1,7 +1,7 @@
 ---
 import "@fontsource-variable/archivo/wdth.css";
 import "../styles/global.css";
-import { t } from "../i18n/ui";
+import { translate } from "../i18n/ui";
 
 interface Props {
   title: string;
@@ -23,18 +23,18 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
-    <meta property="og:site_name" content={t("site.nom")} />
+    <meta property="og:site_name" content={translate("site.nom")} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url.href} />
   </head>
   <body>
-    <a class="evitement" href="#contenu">{t("nav.evitement")}</a>
+    <a class="evitement" href="#contenu">{translate("nav.evitement")}</a>
     <header class="conteneur">
       <div class="entete__ligne">
         <a class="entete__nom" href="/">
           <span class="marque" aria-hidden="true"></span>
-          {t("site.nom")}
+          {translate("site.nom")}
         </a>
       </div>
     </header>
@@ -43,8 +43,8 @@ const url = new URL(Astro.url.pathname, Astro.site);
     </main>
     <footer class="conteneur">
       <ul class="pied__ligne">
-        <li><a href="https://www.linkedin.com/in/anthony-pereira1/">{t("pied.linkedin")}</a></li>
-        <li><a href="https://github.com/AnthonyPereira">{t("pied.github")}</a></li>
+        <li><a href="https://www.linkedin.com/in/anthony-pereira1/">{translate("pied.linkedin")}</a></li>
+        <li><a href="https://github.com/AnthonyPereira">{translate("pied.github")}</a></li>
       </ul>
     </footer>
   </body>

@@ -1,18 +1,18 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import { t } from "../i18n/ui";
+import { translate } from "../i18n/ui";
 ---
 
-<Layout title={t("accueil.titre")} description={t("accueil.accroche")}>
+<Layout title={translate("accueil.titre")} description={translate("accueil.accroche")}>
   <div class="ouverture grille">
     <div class="ouverture__bloc" aria-hidden="true"></div>
-    <h1 class="ouverture__titre affiche">{t("accueil.titre")}</h1>
+    <h1 class="ouverture__titre affiche">{translate("accueil.titre")}</h1>
   </div>
   <div class="suite grille">
     <p class="statut col-repere">
       <span class="marque" aria-hidden="true"></span>
-      {t("accueil.bientot")}
+      {translate("accueil.bientot")}
     </p>
-    <p class="chapo col-texte">{t("accueil.accroche")}</p>
+    <p class="chapo col-texte">{translate("accueil.accroche")}</p>
   </div>
 </Layout>

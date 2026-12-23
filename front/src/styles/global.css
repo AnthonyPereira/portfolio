@@ -300,4 +300,6 @@ main {
     margin-top: var(--e-1);
   }
   .grille > .ouverture__titre { grid-column: 4 / -1; }
+  /* Le titre n'occupe que 9 colonnes sur 12 : sa taille suit */
+  :root { --t-affiche: clamp(3.5rem, 15.5vw, 13rem); }
 }

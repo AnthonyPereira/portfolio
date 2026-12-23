@@ -14,6 +14,6 @@ export const ui = {
   }
 } as const;
 
-export function t(cle: keyof typeof ui.fr): string {
+export function translate(cle: keyof typeof ui.fr): string {
   return ui.fr[cle];
 }
