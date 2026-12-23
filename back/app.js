@@ -63,8 +63,7 @@ export function createHandler({ env, fetchImpl = fetch, getNow = Date.now }) {
     const ts = getNow();
     purge(ts);
     const cf = req.headers["cf-connecting-ip"];
-    const xff = req.headers["x-forwarded-for"];
-    const ip = buildClientKey((cf && String(cf).trim()) || (xff && String(xff).split(",")[0].trim()) || req.socket.remoteAddress || "unknown");
+    const ip = buildClientKey((cf && String(cf).trim()) || req.socket.remoteAddress || "unknown");
 
     const ct = (req.headers["content-type"] || "").trim().toLowerCase();
     if (ct.split(";")[0].trim() !== "application/json") return send(res, 415, { ok: false, erreur: "content-type invalide" });
