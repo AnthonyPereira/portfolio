@@ -176,13 +176,13 @@ test("limite : 50 par 24 h au total, même depuis IPs différentes", async () =>
   try {
     for (let i = 0; i < 50; i++) {
       const r = await request(server, "POST", "/api/contact", {
-        headers: { ...jsonHeaders, "x-forwarded-for": `10.0.0.${i}` },
+        headers: { ...jsonHeaders, "cf-connecting-ip": `10.0.0.${i}` },
         body: JSON.stringify(valid),
       });
       assert.equal(r.status, 200);
     }
     const r51 = await request(server, "POST", "/api/contact", {
-      headers: { ...jsonHeaders, "x-forwarded-for": "10.0.0.99" },
+      headers: { ...jsonHeaders, "cf-connecting-ip": "10.0.0.99" },
       body: JSON.stringify(valid),
     });
     assert.equal(r51.status, 429);
@@ -253,5 +253,12 @@ test("le quota global expire après 24 heures", async () => {
   assert.equal(await post(validBody, { "cf-connecting-ip": "10.1.0.1" }), 429);
   time = 86_400_000;
   assert.equal(await post(validBody, { "cf-connecting-ip": "10.1.0.2" }), 200);
+  server.close();
+});
+
+test("X-Forwarded-For ne permet pas de contourner la limite", async () => {
+  const { server, post } = await startApp({ env: {} });
+  for (let i = 0; i < 5; i++) await post({ site: "robot" }, { "x-forwarded-for": `10.0.0.${i}` });
+  assert.equal(await post({ site: "robot" }, { "x-forwarded-for": "10.9.9.9" }), 429);
   server.close();
 });
