@@ -13,7 +13,7 @@ const { titre, github, demo, page } = Astro.props;
 
 <ul class="actions">
   {page && (
-    <li><a class="actions__principale" href={page}>{translate("projet.lire")}<span class="masque"> : {titre}</span></a></li>
+    <li><a href={page}>{translate("projet.lire")}<span class="masque"> : {titre}</span></a></li>
   )}
   {demo && (
     <li><a href={demo}>{translate("projet.application")}<span class="masque"> : {titre}</span></a></li>

@@ -8,11 +8,13 @@ import Layout from "../layouts/Layout.astro";
 import { extractSlug, loadProjects } from "../projets";
 
 const projets = await loadProjects();
-const projetsPhares = projets.filter(({ data }) => data.ordre === 1);
-const autresProjets = await Promise.all(
-  projets
-    .filter(({ data }) => data.ordre !== 1)
-    .map(async (projet) => ({ ...projet.data, Contenu: (await render(projet)).Content }))
+// Seul le projet d'ordre 1 a sa propre page ; tous ont la même présentation sur l'accueil.
+const cartes = await Promise.all(
+  projets.map(async (projet) => ({
+    ...projet.data,
+    page: projet.data.ordre === 1 ? `/projets/${extractSlug(projet)}/` : undefined,
+    Contenu: (await render(projet)).Content,
+  }))
 );
 const [axePrincipal, ...autresAxes] = ia.axes;
 const ancres = ["presentation", "ia", "projets", "experiences", "formation", "competences", "contact"] as const;
@@ -65,25 +67,13 @@ const ancres = ["presentation", "ia", "projets", "experiences", "formation", "co
   <section id="projets" class="section grille" aria-labelledby="titre-projets">
     <h2 id="titre-projets" class="section__titre col-repere">{translate("section.projets")}</h2>
     <div class="col-contenu">
-      {projetsPhares.map((projet) => (
-        <article class="phare">
-          <h3 class="phare__nom">{projet.data.titre}</h3>
-          <p class="chapo phare__resume">{projet.data.resume}</p>
-          <LiensProjet
-            titre={projet.data.titre}
-            github={projet.data.github}
-            demo={projet.data.demo}
-            page={`/projets/${extractSlug(projet)}/`}
-          />
-        </article>
-      ))}
-      {autresProjets.map(({ titre, resume, github, demo, Contenu }) => (
+      {cartes.map(({ titre, resume, apercu, github, demo, page, Contenu }) => (
         <article class="bloc-projet">
           <h3 class="bloc-projet__nom">{titre}</h3>
           <div class="bloc-projet__texte">
             <p class="bloc-projet__resume">{resume}</p>
-            <Contenu />
-            <LiensProjet titre={titre} github={github} demo={demo} />
+            {apercu ? <p>{apercu}</p> : <Contenu />}
+            <LiensProjet titre={titre} github={github} demo={demo} page={page} />
           </div>
         </article>
       ))}
@@ -197,28 +187,13 @@ const ancres = ["presentation", "ia", "projets", "experiences", "formation", "co
     line-height: 1.15;
   }
 
-  /* Projet phare : grand titre sous un filet, sans fond. */
-  .phare {
-    padding-top: var(--e-3);
-    border-top: 0.25rem solid var(--encre);
-  }
-
-  .phare__nom {
-    font-size: clamp(3rem, 10vw, 8.5rem);
-    font-weight: 850;
-    line-height: 0.9;
-    letter-spacing: -0.04em;
-  }
-
-  .phare__resume {
-    max-width: 40rem;
-    margin-block: var(--e-4);
+  .bloc-projet + .bloc-projet {
+    margin-top: var(--e-5);
   }
 
   .bloc-projet {
     display: grid;
     gap: var(--e-2) var(--gouttiere);
-    margin-top: var(--e-5);
     padding-top: var(--e-2);
     border-top: var(--filet);
   }

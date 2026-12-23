@@ -2,6 +2,7 @@
 lang: fr
 titre: Analyse Parts
 resume: Une note de 0 à 100 pour les sociétés cotées en Europe, expliquée ratio par ratio.
+apercu: En tant qu'investisseur, il m'était naturel de construire une application qui explique les termes et aide à comprendre l'analyse d'une société.
 ordre: 1
 github: https://github.com/AnthonyPereira/analyse-parts
 demo: https://analyse-parts.anthonypereira.dpdns.org/

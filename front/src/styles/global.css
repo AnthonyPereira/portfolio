@@ -331,16 +331,6 @@ main {
   font-weight: 700;
 }
 
-.actions .actions__principale {
-  padding: var(--e-2) var(--e-3);
-  border: 2px solid var(--encre);
-  text-decoration: none;
-}
-
-.actions .actions__principale:hover {
-  text-decoration: underline;
-}
-
 .masque {
   position: absolute;
   width: 1px;

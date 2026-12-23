@@ -8,6 +8,8 @@ const projets = defineCollection({
     lang: z.enum(["fr", "en"]),
     titre: z.string(),
     resume: z.string(),
+    // Texte de l'accueil ; sans lui, le corps de la fiche est affiché en entier.
+    apercu: z.string().optional(),
     ordre: z.number(),
     github: z.url(),
     demo: z.url().optional()
