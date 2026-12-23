@@ -333,8 +333,7 @@ main {
 
 .actions .actions__principale {
   padding: var(--e-2) var(--e-3);
-  background: var(--encre);
-  color: var(--blanc);
+  border: 2px solid var(--encre);
   text-decoration: none;
 }
 

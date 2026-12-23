@@ -28,6 +28,7 @@ const ancres = ["presentation", "ia", "projets", "experiences", "formation", "co
   <div class="ouverture grille">
     <div class="ouverture__bloc" aria-hidden="true"></div>
     <h1 class="ouverture__titre affiche">{translate("accueil.titre")}</h1>
+    <img class="col-repere ouverture__photo" src="/photo.jpg" alt={translate("accueil.titre")} width="100" height="100" />
     <p class="chapo col-texte ouverture__accroche">{translate("accueil.accroche")}</p>
   </div>
 
@@ -127,6 +128,13 @@ const ancres = ["presentation", "ia", "projets", "experiences", "formation", "co
 </Layout>
 
 <style>
+  .ouverture__photo {
+    width: 100px;
+    height: 100px;
+    margin-top: var(--e-3);
+    filter: grayscale(1);
+  }
+
   .grille > .ouverture__accroche {
     margin-top: var(--e-3);
     max-width: 40rem;
@@ -148,16 +156,15 @@ const ancres = ["presentation", "ia", "projets", "experiences", "formation", "co
     margin-top: var(--e-3);
   }
 
-  /* Premier axe : aplat rouge. */
+  /* Premier axe : filet rouge épais, sans fond. */
   .axe-principal {
     margin-top: var(--e-4);
-    padding: clamp(1.5rem, 4vw, 3rem);
-    background: var(--rouge);
-    color: var(--blanc);
+    padding-top: var(--e-3);
+    border-top: var(--filet-epais);
   }
 
   .axe-principal h4 {
-    margin: 0 0 var(--e-5);
+    margin: 0 0 var(--e-2);
     font-size: var(--t-titre);
     font-weight: 800;
     line-height: 1;
@@ -190,11 +197,10 @@ const ancres = ["presentation", "ia", "projets", "experiences", "formation", "co
     line-height: 1.15;
   }
 
-  /* Projet phare : aplat noir. */
+  /* Projet phare : grand titre sous un filet, sans fond. */
   .phare {
-    padding: clamp(1.5rem, 4vw, 3rem);
-    background: var(--encre);
-    color: var(--blanc);
+    padding-top: var(--e-3);
+    border-top: 0.25rem solid var(--encre);
   }
 
   .phare__nom {
@@ -207,19 +213,6 @@ const ancres = ["presentation", "ia", "projets", "experiences", "formation", "co
   .phare__resume {
     max-width: 40rem;
     margin-block: var(--e-4);
-  }
-
-  .phare :global(a:hover) {
-    color: var(--blanc);
-    text-decoration-thickness: 3px;
-  }
-
-  .phare :global(:focus-visible) {
-    outline-color: var(--blanc);
-  }
-
-  .phare :global(.actions__principale) {
-    background: var(--rouge);
   }
 
   .bloc-projet {
