@@ -97,11 +97,6 @@ a:hover {
   outline-offset: 4px;
 }
 
-::selection {
-  background: var(--rouge);
-  color: var(--blanc);
-}
-
 /* Structure */
 
 .conteneur {
@@ -142,6 +137,10 @@ a:hover {
 .section {
   border-top: var(--filet);
   padding-block: var(--e-3) var(--e-6);
+}
+
+.section[id] {
+  scroll-margin-top: var(--e-2);
 }
 
 .section__titre {
@@ -217,8 +216,8 @@ a:hover {
   left: var(--marge);
   top: var(--e-1);
   padding: var(--e-1) var(--e-2);
-  background: var(--encre);
-  color: var(--blanc);
+  background: var(--blanc);
+  border: 2px solid var(--encre);
   transform: translateY(-200%);
 }
 
@@ -226,13 +225,12 @@ a:hover {
   transform: none;
 }
 
-.evitement:hover {
-  color: var(--blanc);
-}
-
 .entete__ligne {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--e-1) var(--e-4);
   padding-block: var(--e-3);
   border-bottom: var(--filet);
 }
@@ -243,6 +241,26 @@ a:hover {
   gap: 0.75rem;
   font-weight: 700;
   text-decoration: none;
+}
+
+.navigation ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--e-3);
+  padding: 0;
+  list-style: none;
+}
+
+.navigation a {
+  display: inline-block;
+  padding-block: var(--e-1);
+  font-size: var(--t-petit);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.navigation a:hover {
+  text-decoration: underline;
 }
 
 main {
@@ -266,7 +284,7 @@ main {
   font-weight: 600;
 }
 
-/* Affiche d'accueil (page provisoire et 404) */
+/* Affiche d'accueil (accueil et 404) */
 
 .ouverture {
   padding-block: clamp(var(--e-4), 10vh, var(--e-6)) var(--e-5);
@@ -287,11 +305,30 @@ main {
   padding-block: var(--e-3) var(--e-5);
 }
 
-.statut {
+/* Liens d'un projet */
+
+.actions {
   display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-1) var(--e-3);
+  padding: 0;
+  list-style: none;
+}
+
+.actions a {
+  display: inline-block;
+  padding-block: var(--e-1);
   font-weight: 700;
+}
+
+.masque {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (min-width: 48rem) {

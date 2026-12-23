@@ -36,6 +36,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
           <span class="marque" aria-hidden="true"></span>
           {translate("site.nom")}
         </a>
+        <slot name="navigation" />
       </div>
     </header>
     <main id="contenu" class="conteneur" tabindex="-1">
